@@ -1,0 +1,51 @@
+import type { Booking, Flight } from "@/types/domain";
+import { flightService } from "@/services/flight-service";
+
+export async function downloadBoardingPass(booking: Booking, flight: Flight) {
+  const { jsPDF } = await import("jspdf");
+  const airline = flightService.getAirline(flight.airlineId);
+  const origin = flightService.getAirport(flight.originId);
+  const destination = flightService.getAirport(flight.destinationId);
+  const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: [210, 99] });
+
+  pdf.setFillColor(15, 23, 42);
+  pdf.rect(0, 0, 210, 99, "F");
+  pdf.setTextColor(255, 255, 255);
+  pdf.setFontSize(22);
+  pdf.text("SkyReserve AI", 12, 16);
+  pdf.setFontSize(9);
+  pdf.setTextColor(148, 163, 184);
+  pdf.text("DIGITAL BOARDING PASS", 12, 23);
+  pdf.setTextColor(255, 255, 255);
+  pdf.setFontSize(13);
+  pdf.text(`${airline.name}  |  ${flight.flightNumber}`, 12, 38);
+  pdf.setFontSize(30);
+  pdf.text(origin.code, 12, 60);
+  pdf.text(destination.code, 78, 60);
+  pdf.setFontSize(12);
+  pdf.text("TO", 59, 57);
+  pdf.setFontSize(10);
+  pdf.text(`${origin.city}  ${flight.departureTime}`, 12, 69);
+  pdf.text(`${destination.city}  ${flight.arrivalTime}`, 78, 69);
+  pdf.setDrawColor(71, 85, 105);
+  pdf.line(145, 10, 145, 89);
+  pdf.setFontSize(9);
+  pdf.setTextColor(148, 163, 184);
+  pdf.text("PASSENGER", 154, 20);
+  pdf.setTextColor(255, 255, 255);
+  pdf.setFontSize(12);
+  pdf.text(`${booking.passengers[0].firstName} ${booking.passengers[0].lastName}`, 154, 28);
+  pdf.setFontSize(9);
+  pdf.setTextColor(148, 163, 184);
+  pdf.text("SEAT", 154, 42);
+  pdf.text("GATE", 180, 42);
+  pdf.setTextColor(255, 255, 255);
+  pdf.setFontSize(18);
+  pdf.text(booking.passengers[0].seatNumber ?? "--", 154, 51);
+  pdf.text(flight.gate, 180, 51);
+  pdf.setFontSize(9);
+  pdf.setTextColor(148, 163, 184);
+  pdf.text(`PNR ${booking.pnr}`, 154, 72);
+  pdf.text("Developed by Dheeraj Pandey", 12, 90);
+  pdf.save(`boarding-pass-${booking.pnr}.pdf`);
+}
